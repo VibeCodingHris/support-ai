@@ -93,6 +93,44 @@ Employee question:
             text="I'm having trouble answering right now. Please try again later.",
             thread_ts=event.get("ts")
         )
+import json
+
+ESCALATION_CHANNEL_ID = os.getenv(
+    "ESCALATION_CHANNEL_ID", ""
+)
+
+
+@slack_app.event("message")
+def monitor_escalations(event, logger):
+
+    if event.get("channel") != ESCALATION_CHANNEL_ID:
+        return
+
+    message = event.get("message", event)
+
+    content = (
+        message.get("text", "")
+        + " "
+        + json.dumps(message.get("blocks", []))
+    ).lower()
+
+    if "ticket id" in content and "summary of the issue" in content:
+        logger.info("Escalation form detected")
+
+    if "clicked" in content and "acknowledge" in content:
+        logger.info("Acknowledgement indicator detected")
+
+    if "clicked" in content and "resolve" in content:
+        logger.info("Resolve indicator detected")
+
+    if "issue was resolved at" in content:
+        logger.info("Resolution confirmation detected")
+
+    logger.info(
+        "Escalation channel event: subtype=%s, threaded=%s",
+        event.get("subtype", "standard"),
+        bool(message.get("thread_ts"))
+    )
 
 def start_slack():
     handler = SocketModeHandler(
