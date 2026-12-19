@@ -51,7 +51,7 @@ Employee question:
 
         say(text=answer, thread_ts=event.get("ts"))
 
-       except Exception as e:
+    except Exception as e:
         import traceback
         traceback.print_exc()
 
