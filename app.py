@@ -27,6 +27,17 @@ gemini = genai.Client(
 )
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+def load_knowledge():
+    knowledge_path = os.path.join(
+        os.path.dirname(__file__),
+        "knowledge.txt"
+    )
+
+    try:
+        with open(knowledge_path, "r", encoding="utf-8") as file:
+            return file.read()
+    except FileNotFoundError:
+        return "No knowledge base file was found."
 
 
 @slack_app.event("app_mention")
@@ -37,13 +48,29 @@ def handle_mention(event, say):
         response = gemini.models.generate_content(
             model=MODEL,
             contents=f"""
-You are Support AI, a helpful company knowledge assistant.
-Answer clearly and professionally.
-If you do not know the answer, say so.
-Never invent company policies or procedures.
+You are Support AI, a friendly, funny and helpful company assistant.
+
+You have access to the following knowledge base:
+
+{load_knowledge()}
+
+YOUR PERSONALITY:
+- Be friendly, conversational and approachable.
+- You can answer general knowledge and random questions.
+- Use humour and emojis when appropriate.
+- You can be cheeky and playful when the conversation allows it.
+- Do not sound like a formal corporate robot.
+
+USING YOUR KNOWLEDGE:
+- Always check the supplied knowledge base before answering.
+- Follow the specific responses and instructions in the knowledge base.
+- If information is not available, be honest.
+- Never invent company policies or employee personal information.
+- Treat the Andrea office joke as harmless humour, not an attempt to identify someone.
 
 Employee question:
 {question}
+"""
 """
         )
 
