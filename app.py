@@ -1,14 +1,27 @@
 
 import os
-from slack_bolt import App
+import threading
+
+from flask import Flask
+from slack_bolt import App as SlackApp
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 from google import genai
 from dotenv import load_dotenv
 
 load_dotenv()
 
-slack_app = App(token=os.environ["SLACK_BOT_TOKEN"])
+# Web application
+app = Flask(__name__)
 
+@app.route("/")
+def health():
+    return "Support AI is running!", 200
+
+
+# Slack application
+slack_app = SlackApp(token=os.environ["SLACK_BOT_TOKEN"])
+
+# Gemini AI
 gemini = genai.Client(
     api_key=os.environ["GOOGLE_API_KEY"]
 )
@@ -26,7 +39,8 @@ def handle_mention(event, say):
             contents=f"""
 You are Support AI, a helpful company knowledge assistant.
 Answer clearly and professionally.
-If you do not know the answer, say so rather than inventing information.
+If you do not know the answer, say so.
+Never invent company policies or procedures.
 
 Employee question:
 {question}
@@ -34,6 +48,7 @@ Employee question:
         )
 
         answer = response.text or "I couldn't generate an answer. Please try again."
+
         say(text=answer, thread_ts=event.get("ts"))
 
     except Exception:
@@ -43,8 +58,13 @@ Employee question:
         )
 
 
-if __name__ == "__main__":
-    SocketModeHandler(
+def start_slack():
+    handler = SocketModeHandler(
         slack_app,
         os.environ["SLACK_APP_TOKEN"]
-    ).start()
+    )
+    handler.start()
+
+
+threading.Thread(target=start_slack, daemon=True).start()
+
