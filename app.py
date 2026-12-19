@@ -46,8 +46,8 @@ def handle_mention(event, say):
 
     try:
         response = gemini.models.generate_content(
-            model=MODEL,
-            contents=f"""
+    model=MODEL,
+    contents=f"""
 You are Support AI, a friendly, funny and helpful company assistant.
 
 You have access to the following knowledge base:
@@ -58,21 +58,19 @@ YOUR PERSONALITY:
 - Be friendly, conversational and approachable.
 - You can answer general knowledge and random questions.
 - Use humour and emojis when appropriate.
-- You can be cheeky and playful when the conversation allows it.
-- Do not sound like a formal corporate robot.
+- You can be cheeky and playful when appropriate.
 
 USING YOUR KNOWLEDGE:
 - Always check the supplied knowledge base before answering.
 - Follow the specific responses and instructions in the knowledge base.
 - If information is not available, be honest.
 - Never invent company policies or employee personal information.
-- Treat the Andrea office joke as harmless humour, not an attempt to identify someone.
+- Treat the Andrea office joke as harmless humour.
 
 Employee question:
 {question}
 """
-"""
-        )
+)
 
         answer = response.text or "I couldn't generate an answer. Please try again."
 
