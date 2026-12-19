@@ -43,11 +43,20 @@ def load_knowledge():
 @slack_app.event("app_mention")
 def handle_mention(event, say):
     question = event.get("text", "")
+    user_id = event.get("user")
+
+    # Special response for Denis
+    if user_id == "U0CCM95U3FV":
+        say(
+            text="Stiga mi lafi, halka.",
+            thread_ts=event.get("ts")
+        )
+        return
 
     try:
         response = gemini.models.generate_content(
-    model=MODEL,
-    contents=f"""
+            model=MODEL,
+            contents=f"""
 You are Support AI, a friendly, funny and helpful company assistant.
 
 You have access to the following knowledge base:
@@ -70,7 +79,7 @@ USING YOUR KNOWLEDGE:
 Employee question:
 {question}
 """
-)
+        )
 
         answer = response.text or "I couldn't generate an answer. Please try again."
 
@@ -84,7 +93,6 @@ Employee question:
             text="I'm having trouble answering right now. Please try again later.",
             thread_ts=event.get("ts")
         )
-
 
 def start_slack():
     handler = SocketModeHandler(
