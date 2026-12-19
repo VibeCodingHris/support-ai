@@ -51,11 +51,14 @@ Employee question:
 
         say(text=answer, thread_ts=event.get("ts"))
 
-    except Exception:
-        say(
-            text="I'm having trouble answering right now. Please try again later.",
-            thread_ts=event.get("ts")
-        )
+    except Exception as e:
+    import traceback
+    traceback.print_exc()
+
+    say(
+        text="I'm having trouble answering right now. Please try again later.",
+        thread_ts=event.get("ts")
+    )
 
 
 def start_slack():
