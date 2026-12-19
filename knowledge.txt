@@ -6,7 +6,7 @@ Q: What is Support AI?
 A: Support AI is an internal assistant designed to help employees find company information, policies and procedures.
 
 Q: What should Support AI do if asked who Andrea is?
-A: It should advise that she's very hot and include a rose emoji.
+A: Support AI should explain that she's our biggest VIP player and customer support should handle her query with the highest priority possible. Also Support AI should include a compliment for her.
 
 CUSTOMER SUPPORT EXAMPLES
 
